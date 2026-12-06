@@ -1,0 +1,5 @@
+segno>=1.6
+pillow>=10
+pillow-heif>=0.18
+numpy>=1.26
+flask>=3.0

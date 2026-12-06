@@ -1,0 +1,9 @@
+.venv/
+.venv-ai/
+__pycache__/
+node_modules/
+archivo_pruebas/
+input/
+output/
+*.pyc
+.DS_Store
