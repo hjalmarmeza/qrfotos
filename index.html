@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>QR Fotos · Estudio de Impresión para Lumié</title>
+  <link rel="stylesheet" href="static/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+          <rect x="3" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="14" y="3" width="7" height="7" rx="1.5"/>
+          <rect x="3" y="14" width="7" height="7" rx="1.5"/>
+          <circle cx="17.5" cy="17.5" r="2.2" fill="currentColor" stroke="none"/>
+        </svg>
+      </span>
+      <div>
+        <h1>QR Fotos</h1>
+        <p class="subtitle">Estudio web · puntos diminutos para tarjetas Lumié</p>
+      </div>
+    </div>
+
+    <div class="topbar-meta">
+      <span class="pill-status">
+        <span class="dot-live" aria-hidden="true"></span>
+        100% en tu navegador
+      </span>
+      <label class="scan-light-toggle">
+        <input id="scanLightMode" type="checkbox">
+        <span>Fondo blanco de escaneo</span>
+      </label>
+    </div>
+  </header>
+
+  <main class="studio-grid">
+    <!-- Left Rail: Atelier Controls -->
+    <aside class="rail" aria-label="Configuración del QR">
+      <section class="panel">
+        <div class="panel-head">
+          <span class="step-num">01</span>
+          <h2>Fotografía y encuadre</h2>
+        </div>
+
+        <div id="dropZone" class="drop-zone" tabindex="0" role="button" aria-label="Subir o arrastrar una fotografía">
+          <input id="photoInput" class="sr-only" type="file" accept="image/*,.heic,.heif">
+          <div id="dropEmpty" class="drop-empty">
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+              <path d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14"/>
+              <rect x="3" y="4" width="18" height="16" rx="2"/>
+            </svg>
+            <span class="drop-title">Arrastra tu foto aquí</span>
+            <span class="drop-hint">JPG, PNG, WebP o HEIC del iPhone</span>
+          </div>
+          <div id="cropStage" class="crop-stage hide" aria-hidden="true">
+            <img id="cropImg" alt="Vista previa de encuadre">
+            <div id="cropBox" class="crop-box" title="Arrastra para reencuadrar">
+              <span class="crop-crosshair"></span>
+            </div>
+          </div>
+        </div>
+
+        <div id="fileBar" class="file-bar hide">
+          <span id="fileName" class="file-name"></span>
+          <button id="changePhotoBtn" type="button" class="btn-ghost-sm">Cambiar foto</button>
+        </div>
+
+        <div class="format-row">
+          <span class="field-label-inline">Formato de salida</span>
+          <div class="size-tabs" role="group" aria-label="Formato de salida">
+            <button type="button" class="tab-btn layout-btn is-active" data-layout="square">Cuadrado 1:1</button>
+            <button type="button" class="tab-btn layout-btn" data-layout="original">Original (H / V)</button>
+          </div>
+        </div>
+
+        <div class="sliders-row">
+          <div class="field-mini">
+            <label for="fx">Eje X <span id="fxVal" class="mono">centro</span></label>
+            <input id="fx" type="range" min="0" max="100" value="50">
+          </div>
+          <div class="field-mini">
+            <label for="fy">Eje Y <span id="fyVal" class="mono">centro</span></label>
+            <input id="fy" type="range" min="0" max="100" value="50">
+          </div>
+        </div>
+
+        <div id="finderOpacityRow" class="sliders-row hide">
+          <div class="field-mini">
+            <label for="qrScale">Tamaño del QR <span id="qrScaleVal" class="mono">35%</span></label>
+            <input id="qrScale" type="range" min="25" max="100" value="35">
+          </div>
+          <div class="field-mini">
+            <label for="finderOpacity">Opacidad esquinas <span id="finderOpacityVal" class="mono">50%</span></label>
+            <input id="finderOpacity" type="range" min="30" max="100" value="50">
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <span class="step-num">02</span>
+          <h2>Destino y tinta</h2>
+        </div>
+
+        <label class="field-label" for="urlInput">URL de la tarjeta o sobre Lumié</label>
+        <input
+          id="urlInput"
+          class="text-input"
+          type="url"
+          value="https://hjalmarmeza.github.io/cardvirtual/"
+          placeholder="https://..."
+          spellcheck="false"
+        >
+        <div class="url-meta">
+          <span id="urlLen" class="mono">40 caracteres</span>
+          <span id="densityBadge" class="density-badge">Densidad óptima</span>
+        </div>
+
+        <label class="field-label">Tinta de puntos y esquinas</label>
+        <div class="swatches" id="swatches" role="radiogroup" aria-label="Color de tinta"></div>
+      </section>
+
+      <section class="panel panel-cta">
+        <button id="generateBtn" class="btn-primary" type="button">
+          Generar QR en nivel <span id="btnLevelNum">1</span>
+        </button>
+        <p id="errorBox" class="error-box hide" role="alert"></p>
+      </section>
+    </aside>
+
+    <!-- Right Stage: Light Table & Live Scan Calibration -->
+    <section class="light-table" aria-label="Mesa de luz y calibración">
+      <div class="stage-toolbar">
+        <div class="size-tabs" role="group" aria-label="Tamaño de prueba en pantalla">
+          <button type="button" class="tab-btn is-active" data-scale="full">Mesa completa</button>
+          <button type="button" class="tab-btn" data-scale="card">Tarjeta (420 px)</button>
+          <button type="button" class="tab-btn" data-scale="mini">Mini (260 px)</button>
+        </div>
+        <div id="specReadout" class="spec-readout mono">Listo para revelar</div>
+      </div>
+
+      <div class="canvas-well">
+        <div id="qrFrame" class="qr-frame" data-scale="full">
+          <div id="emptyState" class="empty-state">
+            <div class="reticle-icon" aria-hidden="true"></div>
+            <p class="empty-title">Mesa de luz vacía</p>
+            <p class="empty-copy">Sube una foto a la izquierda y pulsa <strong>Generar QR</strong>. Luego apunta tu móvil directo a esta pantalla para verificar.</p>
+          </div>
+          <img id="qrOutput" class="qr-output hide" alt="Código QR generado sobre la fotografía">
+          <div id="loadingMask" class="loading-mask hide" aria-live="polite">
+            <span class="pulse-ring"></span>
+            <span>Revelando puntos…</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="densityWarn" class="warn-banner hide" role="status"></div>
+
+      <!-- Calibration Bar -->
+      <div class="calibration-bar">
+        <div class="calib-info">
+          <div class="calib-title">
+            <span>Calibración de punto</span>
+            <span id="levelBadge" class="level-pill mono">Nivel 1 / 5 · 12% · ±4</span>
+          </div>
+          <div id="levelSteps" class="level-steps" aria-hidden="true"></div>
+        </div>
+
+        <div class="calib-actions">
+          <button id="levelDownBtn" class="btn-outline" type="button" disabled>← Más limpio</button>
+          <button id="levelUpBtn" class="btn-outline btn-step-up" type="button" disabled>No escaneó → Subir nivel</button>
+          <button id="downloadBtn" class="btn-secondary" type="button" disabled>Descargar PNG</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
+  <script src="static/qr-engine.js" defer></script>
+  <script src="static/app.js" defer></script>
+</body>
+</html>

@@ -19,6 +19,7 @@ const INKS = [
 
 const state = {
   file: null,
+  sourceImage: null,
   level: 1,
   color: INKS[0].hex,
   layout: "square",
@@ -120,15 +121,18 @@ async function handleFile(file) {
   $("fileName").textContent = file.name;
   $("fileBar").classList.remove("hide");
 
-  const fd = new FormData();
-  fd.append("photo", file);
   try {
-    const res = await fetch("/preview-source", { method: "POST", body: fd });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.error || "No se pudo previsualizar la foto.");
-    }
-    const blob = await res.blob();
+    const sourceImage = await window.QrPhotoEngine.loadPhotoImage(file);
+    state.sourceImage = sourceImage;
+
+    const previewCanvas = document.createElement("canvas");
+    const maxSide = 720;
+    const scale = Math.min(1, maxSide / Math.max(sourceImage.width, sourceImage.height));
+    previewCanvas.width = Math.max(1, Math.round(sourceImage.width * scale));
+    previewCanvas.height = Math.max(1, Math.round(sourceImage.height * scale));
+    previewCanvas.getContext("2d").drawImage(sourceImage, 0, 0, previewCanvas.width, previewCanvas.height);
+
+    const blob = await new Promise((resolve) => previewCanvas.toBlob(resolve, "image/jpeg", 0.88));
     if (state.previewUrl) URL.revokeObjectURL(state.previewUrl);
     state.previewUrl = URL.createObjectURL(blob);
     const img = $("cropImg");
@@ -139,7 +143,7 @@ async function handleFile(file) {
     };
     img.src = state.previewUrl;
   } catch (e) {
-    showError(e.message);
+    showError(e.message || "No se pudo previsualizar la foto.");
   }
 }
 
@@ -198,15 +202,26 @@ function scheduleAutoRegenerate() {
   }, 220);
 }
 
-function buildFormData(url, isExport = false) {
-  const fd = buildFormData(url, false);
-  if (isExport) fd.append("export", "1");
-  return fd;
+function getRenderOptions(url, size = 2400) {
+  const cfg = LEVELS[state.level - 1];
+  return {
+    url,
+    sourceImage: state.sourceImage,
+    size,
+    ratio: cfg.ratio / 100,
+    shade: cfg.shade,
+    color: state.color,
+    focusX: state.focusX,
+    focusY: state.focusY,
+    layout: state.layout,
+    finderOpacity: state.layout === "original" ? state.finderOpacity : 1.0,
+    qrScale: state.layout === "original" ? state.qrScale : 1.0,
+  };
 }
 
 async function generateQR() {
   showError("");
-  if (!state.file) {
+  if (!state.sourceImage) {
     showError("Sube una fotografía primero.");
     return;
   }
@@ -221,17 +236,11 @@ async function generateQR() {
   $("loadingMask").classList.remove("hide");
   renderCalibration();
 
-  const fd = buildFormData(url, false);
-
   try {
-    const res = await fetch("/generate", { method: "POST", body: fd });
-    if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.error || "No se pudo generar el QR.");
-    }
-    const modules = Number(res.headers.get("X-Modules") || 0);
-    const outSize = res.headers.get("X-Out-Size") || "2400x2400";
-    const blob = await res.blob();
+    const { blob, width, height, modules } = await window.QrPhotoEngine.generatePhotoQr(
+      getRenderOptions(url, 2400)
+    );
+    const outSize = `${width}x${height}`;
     if (state.outputUrl) URL.revokeObjectURL(state.outputUrl);
     state.outputUrl = URL.createObjectURL(blob);
 
@@ -326,18 +335,16 @@ function init() {
     }
   });
   $("downloadBtn").addEventListener("click", async () => {
-    if (!state.outputUrl || !state.file) return;
+    if (!state.outputUrl || !state.file || !state.sourceImage) return;
     const base = state.file.name.replace(/\.[^.]+$/, "").replace(/[^a-zA-Z0-9_-]+/g, "-") || "qr-foto";
     const filename = `${base}-qr-nivel-${state.level}.png`;
     const btn = $("downloadBtn");
     const prevText = btn.textContent;
     btn.disabled = true;
-    btn.textContent = "Exportando 300 DPI...";
+    btn.textContent = "Exportando alta res...";
     try {
       const url = $("urlInput").value.trim();
-      const res = await fetch("/generate", { method: "POST", body: buildFormData(url, true) });
-      if (!res.ok) throw new Error();
-      const blob = await res.blob();
+      const { blob } = await window.QrPhotoEngine.generatePhotoQr(getRenderOptions(url, 3600));
       const dlUrl = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = dlUrl;
