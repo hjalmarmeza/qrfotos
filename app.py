@@ -81,7 +81,7 @@ def generate_route():
 
     ratio, shade = LEVELS[level - 1]
     finder_opacity = min(1.0, max(0.25, _float("finder_opacity", 1.0)))
-    qr_scale = min(1.0, max(0.25, _float("qr_scale", 1.0)))
+    qr_scale = min(1.0, max(0.15, _float("qr_scale", 1.0)))
     target_size = EXPORT_SIZE if request.form.get("export") == "1" else PREVIEW_SIZE
     try:
         img = generate(

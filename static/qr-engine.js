@@ -210,7 +210,7 @@
     nightMode = false,
   }) {
     const { matrix, n } = buildQrMatrix(url);
-    const scaleClamped = layout === "original" ? Math.min(1.0, Math.max(0.25, qrScale)) : 1.0;
+    const scaleClamped = layout === "original" ? Math.min(1.0, Math.max(0.15, qrScale)) : 1.0;
     const qrTarget = Math.round(size * scaleClamped);
     const cell = Math.max(6, Math.ceil(qrTarget / (n + 2 * quiet)));
     const b = quiet * cell;

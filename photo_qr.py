@@ -166,7 +166,7 @@ def build(
     total_qr = qr_span + 2 * b
 
     if layout == "original":
-        scale_clamped = min(1.0, max(0.25, qr_scale))
+        scale_clamped = min(1.0, max(0.15, qr_scale))
         bg = load_photo_original(photo, round(total_qr / scale_clamped))
         out_w, out_h = bg.size
         qr_box_x = int((out_w - total_qr) * min(1.0, max(0.0, focus_x)))
@@ -243,7 +243,7 @@ def generate(
 ) -> Image.Image:
     """High-level helper: compute the cell size for `size` px; save the PNG if `out` is given."""
     n = module_count(url)
-    scale_clamped = min(1.0, max(0.25, qr_scale)) if layout == "original" else 1.0
+    scale_clamped = min(1.0, max(0.15, qr_scale)) if layout == "original" else 1.0
     qr_target = round(size * scale_clamped)
     cell = max(6, math.ceil(qr_target / (n + 2 * quiet)))
     ss = 4 if (cell <= 30 and scale_clamped >= 0.65) else 2  # lower supersampling for big sizes to save memory
