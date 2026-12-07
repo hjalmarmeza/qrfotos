@@ -25,6 +25,7 @@ const state = {
   layout: "square",
   finderOpacity: 0.50,
   qrScale: 0.35,
+  nightMode: false,
   focusX: 0.5,
   focusY: 0.5,
   hasOutput: false,
@@ -69,6 +70,7 @@ function renderSwatches() {
     btn.addEventListener("click", () => {
       state.color = ink.hex;
       renderSwatches();
+      scheduleAutoRegenerate();
     });
     host.appendChild(btn);
   });
@@ -216,6 +218,7 @@ function getRenderOptions(url, size = 2400) {
     layout: state.layout,
     finderOpacity: state.layout === "original" ? state.finderOpacity : 1.0,
     qrScale: state.layout === "original" ? state.qrScale : 1.0,
+    nightMode: state.nightMode,
   };
 }
 
@@ -364,6 +367,11 @@ function init() {
 
   $("scanLightMode").addEventListener("change", (e) => {
     document.body.classList.toggle("is-scan-light", e.target.checked);
+  });
+
+  $("nightMode").addEventListener("change", (e) => {
+    state.nightMode = e.target.checked;
+    scheduleAutoRegenerate();
   });
 
   document.querySelectorAll(".tab-btn[data-scale]").forEach((btn) => {

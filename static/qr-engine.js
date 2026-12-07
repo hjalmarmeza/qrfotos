@@ -207,6 +207,7 @@
     layout = "square",
     finderOpacity = 1.0,
     qrScale = 1.0,
+    nightMode = false,
   }) {
     const { matrix, n } = buildQrMatrix(url);
     const scaleClamped = layout === "original" ? Math.min(1.0, Math.max(0.25, qrScale)) : 1.0;
@@ -220,8 +221,9 @@
     const srcH = sourceImage.height;
     let outW, outH, ox, oy;
 
+    const effectiveShade = nightMode ? Math.max(shade, 8) : shade;
     const canvas = document.createElement("canvas");
-    const ctx = canvas.getContext("2d", { willReadFrequently: shade > 0 });
+    const ctx = canvas.getContext("2d", { willReadFrequently: effectiveShade > 0 });
 
     if (layout === "original") {
       const photoShorter = Math.round(totalQr / scaleClamped);
@@ -261,7 +263,17 @@
       ctx.drawImage(sourceImage, sx, sy, side, side, ox, oy, qrSpan, qrSpan);
     }
 
-    applyCellShading(ctx, ox, oy, qrSpan, matrix, n, cell, shade, soft);
+    if (nightMode) {
+      ctx.save();
+      const pad = cell * 1.1;
+      ctx.filter = `blur(${(cell * 0.9).toFixed(1)}px)`;
+      ctx.fillStyle = "rgba(255, 255, 255, 0.30)";
+      roundRectPath(ctx, ox - pad, oy - pad, qrSpan + pad * 2, qrSpan + pad * 2, cell * 1.4);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    applyCellShading(ctx, ox, oy, qrSpan, matrix, n, cell, effectiveShade, soft);
 
     const dotDiameter = Math.max(2, Math.floor(cell * ratio));
     const dotRadius = dotDiameter / 2;
