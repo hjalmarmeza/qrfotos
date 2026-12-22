@@ -1,11 +1,16 @@
 "use strict";
 
 const LEVELS = [
-  { ratio: 12, shade: 4, label: "más limpio" },
-  { ratio: 13, shade: 5, label: "equilibrado" },
-  { ratio: 14, shade: 6, label: "intermedio" },
-  { ratio: 15, shade: 7, label: "reforzado" },
-  { ratio: 16, shade: 8, label: "más seguro" },
+  { ratio: 12, shade: 4, label: "fino" },
+  { ratio: 13, shade: 5, label: "suave" },
+  { ratio: 14, shade: 6, label: "equilibrado" },
+  { ratio: 15, shade: 7, label: "intermedio" },
+  { ratio: 16, shade: 8, label: "seguro" },
+  { ratio: 19, shade: 10, label: "impresión suave" },
+  { ratio: 22, shade: 12, label: "impresión" },
+  { ratio: 26, shade: 14, label: "impresión fuerte" },
+  { ratio: 30, shade: 16, label: "alto contraste" },
+  { ratio: 35, shade: 18, label: "máxima visibilidad" },
 ];
 
 const INKS = [
@@ -23,7 +28,7 @@ const state = {
   level: 1,
   color: INKS[0].hex,
   layout: "square",
-  finderOpacity: 0.50,
+  finderOpacity: 0.65,
   qrScale: 0.35,
   nightMode: false,
   focusX: 0.5,
@@ -79,10 +84,24 @@ function renderSwatches() {
 function renderCalibration() {
   const cfg = LEVELS[state.level - 1];
   $("btnLevelNum").textContent = state.level;
-  $("levelBadge").textContent = `Nivel ${state.level} / 5 · ${cfg.ratio}% · ±${cfg.shade} (${cfg.label})`;
-  $("levelSteps").innerHTML = LEVELS.map(
-    (_, i) => `<span class="level-pip ${i < state.level ? "is-on" : ""}"></span>`
-  ).join("");
+  $("levelBadge").textContent = `Nivel ${state.level} / ${LEVELS.length} · ${cfg.ratio}% · ±${cfg.shade} (${cfg.label})`;
+  const stepsHost = $("levelSteps");
+  stepsHost.innerHTML = "";
+  LEVELS.forEach((lvl, i) => {
+    const num = i + 1;
+    const pip = document.createElement("button");
+    pip.type = "button";
+    pip.className = `level-pip ${i < state.level ? "is-on" : ""}`;
+    pip.title = `Nivel ${num} · ${lvl.ratio}% · ±${lvl.shade} (${lvl.label})`;
+    pip.setAttribute("aria-label", pip.title);
+    pip.disabled = state.busy;
+    pip.addEventListener("click", () => {
+      state.level = num;
+      renderCalibration();
+      if (state.hasOutput && state.sourceImage) generateQR();
+    });
+    stepsHost.appendChild(pip);
+  });
   $("levelDownBtn").disabled = state.busy || !state.hasOutput || state.level <= 1;
   $("levelUpBtn").disabled = state.busy || !state.hasOutput || state.level >= LEVELS.length;
   $("downloadBtn").disabled = state.busy || !state.hasOutput;

@@ -92,8 +92,8 @@
             <input id="qrScale" type="range" min="15" max="100" value="35">
           </div>
           <div class="field-mini">
-            <label for="finderOpacity">Opacidad esquinas <span id="finderOpacityVal" class="mono">50%</span></label>
-            <input id="finderOpacity" type="range" min="30" max="100" value="50">
+            <label for="finderOpacity">Opacidad esquinas <span id="finderOpacityVal" class="mono">65%</span></label>
+            <input id="finderOpacity" type="range" min="30" max="100" value="65">
           </div>
         </div>
       </section>
@@ -168,7 +168,7 @@
         <div class="calib-info">
           <div class="calib-title">
             <span>Calibración de punto</span>
-            <span id="levelBadge" class="level-pill mono">Nivel 1 / 5 · 12% · ±4</span>
+            <span id="levelBadge" class="level-pill mono">Nivel 1 / 10 · 12% · ±4</span>
           </div>
           <div id="levelSteps" class="level-steps" aria-hidden="true"></div>
         </div>
@@ -183,7 +183,7 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
-  <script src="{{ url_for('static', filename='qr-engine.js') }}?v=20261207-2" defer></script>
-  <script src="{{ url_for('static', filename='app.js') }}?v=20261207-2" defer></script>
+  <script src="{{ url_for('static', filename='qr-engine.js') }}?v=20261223" defer></script>
+  <script src="{{ url_for('static', filename='app.js') }}?v=20261223" defer></script>
 </body>
 </html>

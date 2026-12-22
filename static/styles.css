@@ -718,15 +718,23 @@ body.is-scan-light .qr-frame {
 
 .level-steps {
   display: flex;
-  gap: 6px;
+  gap: 5px;
+  flex-wrap: wrap;
 }
 
 .level-pip {
-  width: 36px;
-  height: 6px;
-  border-radius: 3px;
+  width: 22px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
   background: var(--bg-subtle);
-  transition: background-color var(--duration-fast) var(--ease-snappy);
+  cursor: pointer;
+  transition: background-color var(--duration-fast) var(--ease-snappy), transform var(--duration-fast) var(--ease-snappy);
+}
+
+.level-pip:hover {
+  transform: scaleY(1.25);
 }
 
 .level-pip.is-on {
