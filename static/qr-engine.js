@@ -208,6 +208,7 @@
     finderOpacity = 1.0,
     qrScale = 1.0,
     nightMode = false,
+    backdropOpacity = 0.0,
   }) {
     const { matrix, n } = buildQrMatrix(url);
     const scaleClamped = layout === "original" ? Math.min(1.0, Math.max(0.15, qrScale)) : 1.0;
@@ -221,7 +222,8 @@
     const srcH = sourceImage.height;
     let outW, outH, ox, oy;
 
-    const effectiveShade = nightMode ? Math.max(shade, 8) : shade;
+    const veilOpacity = Math.min(0.85, Math.max(0, nightMode ? Math.max(0.35, backdropOpacity) : backdropOpacity));
+    const effectiveShade = veilOpacity > 0 ? Math.max(shade, 10) : shade;
     const canvas = document.createElement("canvas");
     const ctx = canvas.getContext("2d", { willReadFrequently: effectiveShade > 0 });
 
@@ -263,11 +265,11 @@
       ctx.drawImage(sourceImage, sx, sy, side, side, ox, oy, qrSpan, qrSpan);
     }
 
-    if (nightMode) {
+    if (veilOpacity > 0) {
       ctx.save();
       const pad = cell * 1.1;
       ctx.filter = `blur(${(cell * 0.9).toFixed(1)}px)`;
-      ctx.fillStyle = "rgba(255, 255, 255, 0.30)";
+      ctx.fillStyle = `rgba(255, 255, 255, ${veilOpacity.toFixed(2)})`;
       roundRectPath(ctx, ox - pad, oy - pad, qrSpan + pad * 2, qrSpan + pad * 2, cell * 1.4);
       ctx.fill();
       ctx.restore();

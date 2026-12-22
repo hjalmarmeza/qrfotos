@@ -29,8 +29,8 @@ except ImportError:  # pragma: no cover
 # with 1 photo (16%/+-10) and 12%/+-8..24 on 2 photos; still needs a phone check per order.
 MODES = {"fino": (0.12, 4), "seguro": (0.16, 8)}
 
-# Gradual levels from "fino" (1) to "máxima visibilidad impresión" (10): (dot ratio, shade).
-# Levels 1-5 are screen/clean; 6-10 add stronger dot size and shading for physical print.
+# Gradual levels from "fino" (1) to "máximo contraste" (12): (dot ratio, shade).
+# Levels 1-5 are screen/clean; 6-12 add stronger dot size and shading for physical print.
 LEVELS = [
     (0.12, 4),
     (0.13, 5),
@@ -42,6 +42,8 @@ LEVELS = [
     (0.26, 14),
     (0.30, 16),
     (0.35, 18),
+    (0.42, 22),
+    (0.52, 26),
 ]
 
 DARK = (20, 20, 28, 255)

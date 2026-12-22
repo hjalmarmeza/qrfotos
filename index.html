@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>QR Fotos · Estudio de Impresión para Lumié</title>
-  <link rel="stylesheet" href="static/styles.css?v=20261223">
+  <link rel="stylesheet" href="static/styles.css?v=20261223-2">
 </head>
 <body>
   <header class="topbar">
@@ -125,6 +125,13 @@
           <input id="nightMode" type="checkbox">
           <span>Foto oscura / noche (aclara zona del QR)</span>
         </label>
+
+        <div class="sliders-row" style="grid-template-columns: 1fr; margin-top: 10px;">
+          <div class="field-mini">
+            <label for="backdropOpacity">Velo fondo QR <span id="backdropOpacityVal" class="mono">0%</span></label>
+            <input id="backdropOpacity" type="range" min="0" max="85" value="0">
+          </div>
+        </div>
       </section>
 
       <section class="panel panel-cta">
@@ -168,7 +175,7 @@
         <div class="calib-info">
           <div class="calib-title">
             <span>Calibración de punto</span>
-            <span id="levelBadge" class="level-pill mono">Nivel 1 / 10 · 12% · ±4</span>
+            <span id="levelBadge" class="level-pill mono">Nivel 1 / 12 · 12% · ±4</span>
           </div>
           <div id="levelSteps" class="level-steps" aria-hidden="true"></div>
         </div>
@@ -183,7 +190,7 @@
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
-  <script src="static/qr-engine.js?v=20261223" defer></script>
-  <script src="static/app.js?v=20261223" defer></script>
+  <script src="static/qr-engine.js?v=20261223-2" defer></script>
+  <script src="static/app.js?v=20261223-2" defer></script>
 </body>
 </html>

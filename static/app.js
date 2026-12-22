@@ -11,6 +11,8 @@ const LEVELS = [
   { ratio: 26, shade: 14, label: "impresión fuerte" },
   { ratio: 30, shade: 16, label: "alto contraste" },
   { ratio: 35, shade: 18, label: "máxima visibilidad" },
+  { ratio: 42, shade: 22, label: "impresión intensa" },
+  { ratio: 52, shade: 26, label: "máximo contraste" },
 ];
 
 const INKS = [
@@ -31,6 +33,7 @@ const state = {
   finderOpacity: 0.65,
   qrScale: 0.35,
   nightMode: false,
+  backdropOpacity: 0,
   focusX: 0.5,
   focusY: 0.5,
   hasOutput: false,
@@ -238,6 +241,7 @@ function getRenderOptions(url, size = 2400) {
     finderOpacity: state.layout === "original" ? state.finderOpacity : 1.0,
     qrScale: state.layout === "original" ? state.qrScale : 1.0,
     nightMode: state.nightMode,
+    backdropOpacity: state.backdropOpacity,
   };
 }
 
@@ -392,6 +396,13 @@ function init() {
     state.nightMode = e.target.checked;
     scheduleAutoRegenerate();
   });
+
+  $("backdropOpacity").addEventListener("input", (e) => {
+    const pct = Number(e.target.value);
+    state.backdropOpacity = pct / 100;
+    $("backdropOpacityVal").textContent = `${pct}%`;
+  });
+  $("backdropOpacity").addEventListener("change", scheduleAutoRegenerate);
 
   document.querySelectorAll(".tab-btn[data-scale]").forEach((btn) => {
     btn.addEventListener("click", () => {
